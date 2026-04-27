@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lokanta – Online Bestellen</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<!-- QZ Tray für automatischen Thermodruck -->
+<script src="https://cdn.jsdelivr.net/npm/qz-tray@2.2.4/qz-tray.min.js"></script>
+<style>
+  :root{--brown-dark:#2C1A0E;--brown-mid:#5C3317;--brown-light:#8B5E3C;--gold:#C8922A;--gold-light:#E8B84B;--cream:#F5ECD7;--cream-dark:#EAD9BC;--white:#FDFAF4}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--brown-dark);font-family:'Lato',sans-serif;color:var(--cream);min-height:100vh;background-image:radial-gradient(ellipse at 20% 0%,rgba(200,146,42,.15) 0%,transparent 50%),radial-gradient(ellipse at 80% 100%,rgba(92,51,23,.5) 0%,transparent 50%)}
+  .header{text-align:center;padding:36px 20px 20px}
+  .header-logo{font-family:'Playfair Display',serif;font-size:clamp(44px,8vw,72px);font-weight:900;color:var(--gold);letter-spacing:8px;text-transform:uppercase;text-shadow:0 4px 20px rgba(200,146,42,.4)}
+  .header-sub{font-family:'Playfair Display',serif;font-size:15px;color:var(--cream-dark);letter-spacing:4px;margin-top:4px;opacity:.8}
+  .header-divider{display:flex;align-items:center;gap:14px;justify-content:center;margin:14px auto;max-width:350px}
+  .header-divider::before,.header-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  .order-badge{display:inline-block;background:var(--gold);color:var(--brown-dark);font-weight:800;font-size:13px;padding:6px 20px;border-radius:20px;letter-spacing:2px;text-transform:uppercase}
+  .menu-nav{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:14px 16px 18px;position:sticky;top:0;z-index:100;background:rgba(44,26,14,.97);backdrop-filter:blur(10px);border-bottom:1px solid rgba(200,146,42,.2)}
+  .nav-btn{background:transparent;border:1px solid rgba(200,146,42,.35);color:var(--cream-dark);font-size:11px;padding:5px 12px;border-radius:20px;cursor:pointer;transition:all .2s}
+  .nav-btn:hover,.nav-btn.active{background:var(--gold);border-color:var(--gold);color:var(--brown-dark);font-weight:700}
+  .main-layout{display:grid;grid-template-columns:1fr 360px;gap:0;max-width:1200px;margin:0 auto;padding:24px 16px 60px;align-items:start}
+  @media(max-width:900px){.main-layout{grid-template-columns:1fr}.cart-sidebar{position:fixed;bottom:0;left:0;right:0;z-index:200;max-height:55vh;overflow-y:auto;border-radius:16px 16px 0 0;display:none}.cart-sidebar.mobile-open{display:flex}.menu-area{padding-bottom:80px}}
+  .menu-area{padding-right:24px}
+  @media(max-width:900px){.menu-area{padding-right:0}}
+  .info-bar{background:rgba(200,146,42,.08);border:1px solid rgba(200,146,42,.2);padding:16px;text-align:center;margin-bottom:28px;border-radius:10px}
+  .info-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+  .info-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+  .info-value{font-size:13px;color:var(--cream);font-weight:600}
+  .section{margin-bottom:44px}
+  .section-header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .section-title{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,36px);font-weight:700;color:var(--gold);white-space:nowrap}
+  .section-subtitle{font-size:11px;color:var(--brown-light);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+  .section-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(200,146,42,.5),transparent)}
+  .size-header{display:flex;justify-content:flex-end;gap:10px;margin-bottom:6px;padding-right:52px}
+  .size-label{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--gold);text-transform:uppercase;width:42px;text-align:center}
+  .item{display:flex;align-items:center;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.03);transition:background .2s;gap:10px;margin-bottom:3px;position:relative}
+  .item:hover{background:rgba(200,146,42,.08)}
+  .item-left{flex:1;min-width:0}
+  .item-num{font-size:10px;color:var(--gold);opacity:.6;margin-right:4px;font-weight:700}
+  .item-name{font-size:14px;font-weight:700;color:var(--white)}
+  .item-desc{font-size:11px;color:var(--brown-light);margin-top:2px;font-style:italic;line-height:1.4}
+  .price{font-family:'Playfair Display',serif;font-weight:700;color:var(--gold-light);white-space:nowrap;font-size:15px}
+  .price-multi{display:flex;gap:4px}
+  .price-val{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:var(--gold-light);width:42px;text-align:center}
+  .price-val.big{font-size:14px;color:var(--gold)}
+  .add-btn{background:var(--gold);color:var(--brown-dark);border:none;width:32px;height:32px;border-radius:50%;font-size:20px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;line-height:1}
+  .add-btn:hover{background:var(--gold-light);transform:scale(1.1)}
+  .size-picker{display:none;position:absolute;right:50px;top:4px;background:var(--brown-mid);border:1px solid var(--gold);border-radius:10px;padding:10px 14px;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:180px;animation:popIn .15s ease}
+  .size-picker.show{display:block}
+  .size-picker-title{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+  .size-option{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:6px;cursor:pointer;transition:background .15s;font-size:13px;font-weight:600}
+  .size-option:hover{background:rgba(200,146,42,.2)}
+  .s-name{color:var(--cream)}.s-price{color:var(--gold-light);font-family:'Playfair Display',serif;font-weight:700}
+  .extras-box{background:rgba(200,146,42,.07);border:1px solid rgba(200,146,42,.2);border-radius:10px;padding:14px 18px;margin-top:10px}
+  .extras-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+  .extras-prices{display:flex;gap:16px;margin-top:6px;flex-wrap:wrap}
+  .extras-price-item{font-size:12px;color:var(--cream-dark)}
+  .sauces-box{background:rgba(200,146,42,.07);border:1px solid rgba(200,146,42,.2);border-radius:10px;padding:14px 18px;margin-top:14px}
+  .sauces-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px;margin-top:8px}
+  .sauce-item{font-size:12px;color:var(--cream-dark);display:flex;align-items:center;gap:5px}
+  .sauce-item::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.6;flex-shrink:0}
+  .menus-highlight{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:40px}
+  .menu-card{background:linear-gradient(135deg,var(--brown-mid),var(--brown-dark));border:1px solid rgba(200,146,42,.3);border-radius:14px;padding:20px}
+  .menu-card-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--gold);font-weight:700;margin-bottom:10px}
+  .menu-card-items{list-style:none;margin-bottom:14px}
+  .menu-card-items li{font-size:13px;color:var(--cream-dark);padding:3px 0;display:flex;align-items:center;gap:7px}
+  .menu-card-items li::before{content:'+';color:var(--gold);font-weight:700}
+  .menu-card-price{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--gold-light)}
+  .menu-card-price span{font-size:14px;color:var(--brown-light)}
+  .cart-sidebar{background:rgba(30,16,6,.97);border:1px solid rgba(200,146,42,.3);border-radius:14px;padding:0;position:sticky;top:80px;max-height:calc(100vh - 100px);display:flex;flex-direction:column;overflow:hidden}
+  .cart-header{padding:18px 20px 14px;border-bottom:1px solid rgba(200,146,42,.2);display:flex;align-items:center;gap:10px;cursor:pointer}
+  .cart-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--gold);font-weight:700;flex:1}
+  .cart-count{background:var(--gold);color:var(--brown-dark);font-weight:800;font-size:13px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .cart-body{flex:1;overflow-y:auto;padding:14px 20px}
+  .cart-empty{text-align:center;padding:30px 0;color:var(--brown-light);font-size:13px}
+  .cart-empty-icon{font-size:36px;margin-bottom:8px;opacity:.5}
+  .cart-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(200,146,42,.1)}
+  .cart-item:last-child{border-bottom:none}
+  .cart-item-name{font-size:13px;font-weight:700;color:var(--white);line-height:1.3}
+  .cart-item-price{font-family:'Playfair Display',serif;font-size:14px;color:var(--gold-light);font-weight:700}
+  .cart-item-controls{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .qty-btn{background:rgba(200,146,42,.2);border:1px solid rgba(200,146,42,.4);color:var(--gold);width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .qty-btn:hover{background:var(--gold);color:var(--brown-dark)}
+  .qty-num{font-size:14px;font-weight:700;color:var(--cream);min-width:20px;text-align:center}
+  .remove-btn{background:rgba(192,57,43,.2);border:none;color:#e74c3c;cursor:pointer;font-size:14px;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;transition:background .15s}
+  .remove-btn:hover{background:rgba(192,57,43,.4)}
+  .cart-notes{padding:0 20px 14px}
+  .notes-label{font-size:11px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;font-weight:700}
+  .notes-input{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(200,146,42,.25);color:var(--cream);border-radius:8px;padding:8px 12px;font-family:'Lato',sans-serif;font-size:13px;resize:none;height:65px;outline:none;transition:border .2s}
+  .notes-input:focus{border-color:var(--gold)}
+  .cart-totals{padding:14px 20px;border-top:1px solid rgba(200,146,42,.2)}
+  .total-row{display:flex;justify-content:space-between;font-size:13px;color:var(--cream-dark);margin-bottom:5px}
+  .total-row.big{font-size:17px;font-weight:800;color:var(--gold);margin-top:8px;padding-top:8px;border-top:1px solid rgba(200,146,42,.2)}
+  .total-row.big .total-val{font-family:'Playfair Display',serif;font-size:20px}
+  .min-order-note{font-size:11px;color:var(--brown-light);margin-top:6px;text-align:center}
+  .min-order-note.ok{color:#2ecc71}
+  .checkout-btn{margin:0 20px 20px;background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--brown-dark);border:none;width:calc(100% - 40px);padding:14px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;transition:all .2s;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .checkout-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px rgba(200,146,42,.4)}
+  .checkout-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;align-items:center;justify-content:center;padding:16px}
+  .modal-overlay.show{display:flex}
+  .modal{background:var(--brown-dark);border:1px solid rgba(200,146,42,.4);border-radius:16px;padding:28px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;animation:popIn .2s ease}
+  .modal-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);font-weight:700}
+  .modal-close{background:none;border:none;color:var(--brown-light);font-size:24px;cursor:pointer;transition:color .2s}
+  .modal-close:hover{color:var(--gold)}
+  .form-group{margin-bottom:15px}
+  .form-label{display:block;font-size:11px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;font-weight:700}
+  .form-input,.form-select{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(200,146,42,.3);color:var(--cream);border-radius:8px;padding:10px 14px;font-family:'Lato',sans-serif;font-size:14px;outline:none;transition:border .2s}
+  .form-input:focus,.form-select:focus{border-color:var(--gold);background:rgba(255,255,255,.09)}
+  .form-select option{background:var(--brown-dark);color:var(--cream)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:600px){.form-row{grid-template-columns:1fr}}
+  .payment-title{font-size:11px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;font-weight:700;margin-top:16px}
+  .payment-options{display:flex;flex-direction:column;gap:10px}
+  .payment-option{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.04);border:2px solid rgba(200,146,42,.2);border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .2s}
+  .payment-option:hover{border-color:rgba(200,146,42,.5)}
+  .payment-option.selected{border-color:var(--gold);background:rgba(200,146,42,.1)}
+  .p-radio{width:18px;height:18px;border-radius:50%;border:2px solid rgba(200,146,42,.5);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+  .payment-option.selected .p-radio{border-color:var(--gold);background:var(--gold)}
+  .p-radio-dot{width:8px;height:8px;border-radius:50%;background:var(--brown-dark);display:none}
+  .payment-option.selected .p-radio-dot{display:block}
+  .p-icon{font-size:24px}
+  .p-name{font-size:14px;font-weight:700;color:var(--white)}
+  .p-desc{font-size:11px;color:var(--brown-light);margin-top:2px}
+  .p-badge{background:var(--gold);color:var(--brown-dark);font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;letter-spacing:1px}
+  .upload-section{margin-top:16px;display:none}
+  .upload-box{border:2px dashed rgba(200,146,42,.4);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:all .2s;background:rgba(200,146,42,.04)}
+  .upload-box:hover,.upload-box.has-file{border-color:var(--gold);background:rgba(200,146,42,.1)}
+  .upload-icon{font-size:32px;margin-bottom:8px}
+  .upload-text{font-size:13px;color:var(--cream-dark);font-weight:600}
+  .upload-sub{font-size:11px;color:var(--brown-light);margin-top:4px}
+  .upload-preview{max-width:100%;max-height:150px;border-radius:8px;margin-top:12px;border:1px solid rgba(200,146,42,.3)}
+  .confirm-btn{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--brown-dark);border:none;padding:15px;border-radius:10px;font-size:16px;font-weight:800;cursor:pointer;margin-top:20px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Lato',sans-serif}
+  .confirm-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(200,146,42,.4)}
+  .success-modal{text-align:center}
+  .success-icon{font-size:60px;margin-bottom:16px}
+  .success-title{font-family:'Playfair Display',serif;font-size:26px;color:var(--gold);font-weight:700;margin-bottom:10px}
+  .success-text{font-size:14px;color:var(--cream-dark);line-height:1.6;margin-bottom:20px}
+  .success-order-id{background:rgba(200,146,42,.1);border:1px solid rgba(200,146,42,.3);border-radius:10px;padding:14px;margin-bottom:16px;font-family:'Playfair Display',serif;font-size:22px;color:var(--gold-light);font-weight:700}
+  .success-order-id small{display:block;font-size:11px;color:var(--brown-light);font-weight:400;margin-bottom:4px;letter-spacing:1px;text-transform:uppercase}
+  .paypal-box{background:rgba(0,48,135,.2);border:1px solid rgba(0,112,243,.3);border-radius:10px;padding:16px;margin-top:12px;text-align:center}
+  .paypal-amount{font-family:'Playfair Display',serif;font-size:28px;color:#4a90d9;font-weight:900;margin:8px 0}
+  .paypal-link{display:block;background:#003087;color:white;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700;font-size:15px;margin-bottom:8px;transition:background .2s}
+  .paypal-link:hover{background:#002060}
+  .bank-box{background:rgba(45,122,79,.1);border:1px solid rgba(45,122,79,.3);border-radius:10px;padding:16px;margin-top:12px}
+  .bank-field{margin-bottom:10px}
+  .bank-field-label{font-size:10px;color:var(--brown-light);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+  .bank-field-val{background:rgba(255,255,255,.05);border:1px solid rgba(45,122,79,.3);border-radius:6px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--white);display:flex;align-items:center;justify-content:space-between}
+  .copy-btn{background:none;border:none;color:var(--gold);cursor:pointer;font-size:16px;padding:0 4px}
+  .bank-amount{font-size:22px;color:#2ecc71;font-family:'Playfair Display',serif;font-weight:900}
+  .bank-note{font-size:11px;color:var(--brown-light);margin-top:10px;line-height:1.5}
+  .print-buttons{display:flex;gap:10px;margin-top:14px}
+  .print-btn{flex:1;border:none;padding:12px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+  .print-thermal{background:rgba(200,146,42,.15);border:1px solid rgba(200,146,42,.4);color:var(--gold)}
+  .print-thermal:hover{background:rgba(200,146,42,.3)}
+  .print-pdf{background:rgba(220,50,50,.15);border:1px solid rgba(220,50,50,.4);color:#e74c3c}
+  .print-pdf:hover{background:rgba(220,50,50,.3)}
+  .whatsapp-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:#25D366;color:white;border:none;width:100%;padding:13px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px;text-decoration:none;transition:background .2s}
+  .whatsapp-btn:hover{background:#1da851}
+  .mobile-cart-toggle{display:none;position:fixed;bottom:16px;right:16px;z-index:300;background:var(--gold);color:var(--brown-dark);border:none;width:60px;height:60px;border-radius:50%;font-size:26px;cursor:pointer;box-shadow:0 4px 20px rgba(200,146,42,.5);align-items:center;justify-content:center}
+  .mobile-badge{position:absolute;top:-4px;right:-4px;background:#e74c3c;color:white;font-size:11px;font-weight:800;width:20px;height:20px;border-radius:50%;display:none;align-items:center;justify-content:center}
+  @media(max-width:900px){.mobile-cart-toggle{display:flex}}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--gold);color:var(--brown-dark);padding:12px 24px;border-radius:30px;font-weight:700;font-size:14px;z-index:9999;transition:transform .3s;pointer-events:none;white-space:nowrap}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .footer{text-align:center;padding:24px 20px;border-top:1px solid rgba(200,146,42,.15);color:var(--brown-light);font-size:12px;letter-spacing:2px}
+  .footer-logo{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);margin-bottom:6px}
+  @keyframes popIn{from{opacity:0;transform:scale(.9)} to{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-logo">LOKANTA</div>
+  <div class="header-sub">Das Genusswerk</div>
+  <div class="header-divider"><span style="color:var(--gold);font-size:18px">✦</span></div>
+  <div class="order-badge">🛵 Online Bestellen</div>
+</div>
+<nav class="menu-nav">
+  <button class="nav-btn active" onclick="scrollSec('pizza',event)">🍕 Pizza</button>
+  <button class="nav-btn" onclick="scrollSec('pizzabrot',event)">🍞 Pizzabrot</button>
+  <button class="nav-btn" onclick="scrollSec('calzone',event)">🫓 Calzone</button>
+  <button class="nav-btn" onclick="scrollSec('vorspeisen',event)">🥗 Vorspeisen</button>
+  <button class="nav-btn" onclick="scrollSec('salate',event)">🥬 Salate</button>
+  <button class="nav-btn" onclick="scrollSec('auflaeufe',event)">🍲 Aufläufe</button>
+  <button class="nav-btn" onclick="scrollSec('schnitzel',event)">🥩 Schnitzel</button>
+  <button class="nav-btn" onclick="scrollSec('bratwurst',event)">🌭 Bratwurst</button>
+  <button class="nav-btn" onclick="scrollSec('drehspiess',event)">🥙 Drehspieß</button>
+  <button class="nav-btn" onclick="scrollSec('lahmacun',event)">🫔 Lahmacun</button>
+  <button class="nav-btn" onclick="scrollSec('vegetarisch',event)">🌱 Vegetarisch</button>
+  <button class="nav-btn" onclick="scrollSec('burger',event)">🍔 Burger</button>
+  <button class="nav-btn" onclick="scrollSec('pide',event)">🫓 Pide</button>
+  <button class="nav-btn" onclick="scrollSec('snacks',event)">🍟 Snacks</button>
+  <button class="nav-btn" onclick="scrollSec('getraenke',event)">🥤 Getränke</button>
+</nav>
+<div class="main-layout">
+  <div class="menu-area">
+    <div class="info-bar">
+      <div class="info-grid">
+        <div class="info-item"><div class="info-label">📞 Telefon</div><div class="info-value">05253 934 955 1</div></div>
+        <div class="info-item"><div class="info-label">Mo–Do / So</div><div class="info-value">11:00 – 21:00 Uhr</div></div>
+        <div class="info-item"><div class="info-label">Fr & Sa</div><div class="info-value">11:00 – 22:00 Uhr</div></div>
+        <div class="info-item"><div class="info-label">Ruhetag</div><div class="info-value">Dienstag</div></div>
+        <div class="info-item"><div class="info-label">🚗 Lieferung</div><div class="info-value">ab 15 € kostenlos</div></div>
+      </div>
+    </div>
+    <div class="menus-highlight">
+      <div class="menu-card"><div class="menu-card-title">🥙 Drehspieß Menü</div><ul class="menu-card-items"><li>Drehspießtasche</li><li>Pommes mit Sauce nach Wahl</li><li>Softdrink 0,33 l</li></ul><div class="menu-card-price">11 € <span>/ Person</span></div></div>
+      <div class="menu-card"><div class="menu-card-title">🍔 Burger Menü</div><ul class="menu-card-items"><li>Cheeseburger</li><li>Pommes mit Sauce nach Wahl</li><li>Softdrink 0,33 l</li></ul><div class="menu-card-price">11 € <span>/ Person</span></div></div>
+    </div>
+    <div class="section" id="pizza"><div class="section-header"><div><div class="section-title">🍕 Pizza</div><div class="section-subtitle">mit Tomatensauce & Gouda</div></div><div class="section-line"></div></div><div class="size-header"><span class="size-label">26er</span><span class="size-label">40er</span><span class="size-label">60er</span></div><div id="pizza-grid"></div><div class="extras-box"><div class="extras-title">Extras Normal <span style="color:var(--brown-light);font-weight:400">— Ananas, Brokkoli, Ei, fr. Champignons, fr. Paprika, fr. Tomaten, Weißkäse, Oliven, Extra Käse, Mais, Rucola, Zwiebeln, milde Peperoni, Sauce Hollandaise, Spinat</span></div><div class="extras-prices"><div class="extras-price-item">26er: <strong style="color:var(--gold)">+1,00 €</strong></div><div class="extras-price-item">40er: <strong style="color:var(--gold)">+2,00 €</strong></div><div class="extras-price-item">60er: <strong style="color:var(--gold)">+4,00 €</strong></div></div><div style="margin-top:8px" class="extras-title">Extras Spezial <span style="color:var(--brown-light);font-weight:400">— Hähnchen-Drehspießfleisch, Salami, Schinken, Sucuk, Hähnchenbrust, Meeresfrüchte, Thunfisch, Lachs, Garnelen</span></div><div class="extras-prices"><div class="extras-price-item">26er: <strong style="color:var(--gold)">+2,00 €</strong></div><div class="extras-price-item">40er: <strong style="color:var(--gold)">+4,00 €</strong></div><div class="extras-price-item">60er: <strong style="color:var(--gold)">+6,00 €</strong></div></div></div></div>
+    <div class="section" id="pizzabrot"><div class="section-header"><div><div class="section-title">🍞 Pizzabrot</div><div class="section-subtitle">8 Stück</div></div><div class="section-line"></div></div><div id="pizzabrot-grid"></div></div>
+    <div class="section" id="calzone"><div class="section-header"><div><div class="section-title">🫓 Calzone</div><div class="section-subtitle">gefüllte Pizzataschen</div></div><div class="section-line"></div></div><div id="calzone-grid"></div></div>
+    <div class="section" id="vorspeisen"><div class="section-header"><div><div class="section-title">🥗 Vorspeisen</div></div><div class="section-line"></div></div><div id="vorspeisen-grid"></div></div>
+    <div class="section" id="salate"><div class="section-header"><div><div class="section-title">🥬 Salate</div><div class="section-subtitle">mit Essig & Öl, Joghurt- oder Balsamico-Dressing</div></div><div class="section-line"></div></div><div class="size-header"><span class="size-label">Klein</span><span class="size-label">Groß</span></div><div id="salate-grid"></div></div>
+    <div class="section" id="auflaeufe"><div class="section-header"><div><div class="section-title">🍲 Aufläufe</div><div class="section-subtitle">herzhaft überbacken</div></div><div class="section-line"></div></div><div id="auflaeufe-grid"></div></div>
+    <div class="section" id="schnitzel"><div class="section-header"><div><div class="section-title">🥩 Schnitzel</div><div class="section-subtitle">aus reinem Putenfilet</div></div><div class="section-line"></div></div><div id="schnitzel-grid"></div></div>
+    <div class="section" id="bratwurst"><div class="section-header"><div><div class="section-title">🌭 Bratwurst</div><div class="section-subtitle">saftige Geflügelwurst</div></div><div class="section-line"></div></div><div id="bratwurst-grid"></div></div>
+    <div class="section" id="drehspiess"><div class="section-header"><div><div class="section-title">🥙 Drehspieß-Gerichte</div><div class="section-subtitle">nach Döner-Art</div></div><div class="section-line"></div></div><div class="size-header"><span class="size-label">Hähnch.</span><span class="size-label">Kalb</span></div><div id="drehspiess-grid"></div></div>
+    <div class="section" id="lahmacun"><div class="section-header"><div><div class="section-title">🫔 Lahmacun</div></div><div class="section-line"></div></div><div id="lahmacun-grid"></div></div>
+    <div class="section" id="vegetarisch"><div class="section-header"><div><div class="section-title">🌱 Vegetarisch</div></div><div class="section-line"></div></div><div id="vegetarisch-grid"></div></div>
+    <div class="section" id="burger"><div class="section-header"><div><div class="section-title">🍔 Burger</div></div><div class="section-line"></div></div><div id="burger-grid"></div></div>
+    <div class="section" id="pide"><div class="section-header"><div><div class="section-title">🫓 Pide</div><div class="section-subtitle">mit Käse belegt & Salatbeilage</div></div><div class="section-line"></div></div><div id="pide-grid"></div></div>
+    <div class="section" id="snacks"><div class="section-header"><div><div class="section-title">🍟 Snacks & mehr</div></div><div class="section-line"></div></div><div id="snacks-grid"></div><div class="sauces-box"><div class="extras-title">Saucen zur Auswahl</div><div class="sauces-grid"><div class="sauce-item">Knoblauchsauce</div><div class="sauce-item">Joghurtsauce</div><div class="sauce-item">Kräutersauce</div><div class="sauce-item">Cocktailsauce</div><div class="sauce-item">Ketchup</div><div class="sauce-item">Salatmayonnaise</div><div class="sauce-item">Scharfe Sauce</div><div class="sauce-item">Tzatziki</div></div><div style="margin-top:8px;font-size:12px;color:var(--brown-light)">Extra Sauce: <strong style="color:var(--gold)">0,50 €</strong></div></div></div>
+    <div class="section" id="getraenke"><div class="section-header"><div><div class="section-title">🥤 Getränke</div><div class="section-subtitle">zzgl. Pfand</div></div><div class="section-line"></div></div><div id="getraenke-grid"></div></div>
+  </div>
+  <div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header" onclick="toggleMobileCart()">
+      <div class="cart-title">🛒 Warenkorb</div>
+      <div class="cart-count" id="cartCount">0</div>
+    </div>
+    <div class="cart-body" id="cartBody"><div class="cart-empty"><div class="cart-empty-icon">🛒</div><div>Ihr Warenkorb ist leer</div></div></div>
+    <div class="cart-notes" id="cartNotesSection" style="display:none"><div class="notes-label">📝 Anmerkungen</div><textarea class="notes-input" id="orderNotes" placeholder="z.B. ohne Zwiebeln, extra scharf..."></textarea></div>
+    <div class="cart-totals" id="cartTotals" style="display:none">
+      <div class="total-row"><span>Zwischensumme</span><span id="subtotalVal">0,00 €</span></div>
+      <div class="total-row"><span>Lieferung</span><span style="color:#2ecc71">Kostenlos (ab 15 €)</span></div>
+      <div class="total-row big"><span>Gesamt</span><span class="total-val" id="totalVal">0,00 €</span></div>
+      <div class="min-order-note" id="minOrderNote">Mindestbestellwert: 15,00 €</div>
+    </div>
+    <button class="checkout-btn" id="checkoutBtn" disabled onclick="openCheckout()">📋 Jetzt bestellen</button>
+  </div>
+</div>
+<button class="mobile-cart-toggle" onclick="toggleMobileCart()">
+  🛒<span class="mobile-badge" id="mobileBadge">0</span>
+</button>
+<div class="footer"><div class="footer-logo">LOKANTA</div><div>Bad Driburg · 05253 934 955 1 · @LOKANTA_GENUSSWERK</div></div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div class="modal-title">📋 Bestelldetails</div>
+      <button class="modal-close" onclick="closeModal('checkoutModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Name *</label><input type="text" class="form-input" id="custName" placeholder="Vor- und Nachname"></div>
+      <div class="form-group"><label class="form-label">Telefon *</label><input type="tel" class="form-input" id="custPhone" placeholder="0176 XXXXXXXX"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Bestellart *</label>
+      <select class="form-select" id="orderType" onchange="handleOrderTypeChange()">
+        <option value="">Bitte wählen...</option>
+        <option value="delivery">🚗 Lieferung (nach Hause)</option>
+        <option value="pickup">🏪 Abholung (im Restaurant)</option>
+      </select>
+    </div>
+    <div id="addressSection" style="display:none">
+      <div class="form-group"><label class="form-label">Straße & Hausnummer *</label><input type="text" class="form-input" id="custStreet" placeholder="Musterstraße 12"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">PLZ</label><input type="text" class="form-input" id="custPlz" placeholder="33014"></div>
+        <div class="form-group"><label class="form-label">Stadt</label><input type="text" class="form-input" id="custCity" placeholder="Bad Driburg"></div>
+      </div>
+    </div>
+    <div class="payment-title">💳 Zahlungsmethode</div>
+    <div class="payment-options">
+      <label class="payment-option selected" id="pay-cash" onclick="selectPayment('cash')">
+        <div class="p-radio" style="border-color:var(--gold);background:var(--gold)"><div class="p-radio-dot" style="display:block"></div></div>
+        <div class="p-icon">💵</div>
+        <div><div class="p-name">Barzahlung</div><div class="p-desc">Zahlung bei Lieferung / Abholung</div></div>
+      </label>
+      <div style="opacity:.5;pointer-events:none">
+        <div style="display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.02);border:2px solid rgba(200,146,42,.1);border-radius:12px;padding:14px 16px;">
+          <div class="p-icon">🅿️</div>
+          <div style="flex:1"><div class="p-name" style="color:var(--cream-dark)">PayPal</div><div class="p-desc">Demnächst verfügbar</div></div>
+          <span style="background:rgba(200,146,42,.2);color:var(--gold);font-size:10px;font-weight:800;padding:3px 10px;border-radius:10px;letter-spacing:1px">DEMNÄCHST</span>
+        </div>
+      </div>
+      <div style="opacity:.5;pointer-events:none;margin-top:10px">
+        <div style="display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.02);border:2px solid rgba(200,146,42,.1);border-radius:12px;padding:14px 16px;">
+          <div class="p-icon">🏦</div>
+          <div style="flex:1"><div class="p-name" style="color:var(--cream-dark)">Banküberweisung</div><div class="p-desc">Demnächst verfügbar</div></div>
+          <span style="background:rgba(200,146,42,.2);color:var(--gold);font-size:10px;font-weight:800;padding:3px 10px;border-radius:10px;letter-spacing:1px">DEMNÄCHST</span>
+        </div>
+      </div>
+    </div>
+    <button class="confirm-btn" onclick="submitOrder()">✅ Bestellung aufgeben</button>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal success-modal">
+    <div class="success-icon">🎉</div>
+    <div class="success-title">Bestellung eingegangen!</div>
+    <div class="success-text">Vielen Dank für Ihre Bestellung! Wir melden uns in Kürze zur Bestätigung.</div>
+    <div class="success-order-id"><small>Bestellnummer</small><span id="orderIdDisplay">#LKT-0000</span></div>
+    <div id="paymentInstructions"></div>
+    <div class="print-buttons">
+      <button class="print-btn print-thermal" onclick="printThermal()">🖨️ Thermobondruck</button>
+      <button class="print-btn print-pdf" onclick="printPDF()">📄 PDF / Drucker</button>
+    </div>
+    <!-- QZ STATUS -->
+    <div id="qzStatus" style="margin-top:10px;font-size:11px;text-align:center;color:var(--brown-light)"></div>
+    <a class="whatsapp-btn" id="whatsappLink" href="#" target="_blank">📱 Per WhatsApp bestätigen</a>
+    <button class="confirm-btn" style="background:rgba(200,146,42,.15);color:var(--gold);border:1px solid rgba(200,146,42,.3);margin-top:8px" onclick="closeModal('successModal');resetCart()">✓ Schließen</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MENU={
+  pizza:[
+    {num:'01',name:'Margherita',desc:'...die Klassische',prices:[7,13.5,24],sizes:['26er','40er','60er']},
+    {num:'02',name:'Pizza Cipolla',desc:'mit Zwiebeln',prices:[8,15,26],sizes:['26er','40er','60er']},
+    {num:'03',name:'Pizza Paprika',desc:'mit Paprika',prices:[8,15,26],sizes:['26er','40er','60er']},
+    {num:'04',name:'Pizza Salami',desc:'mit Salami',prices:[8.5,16,29],sizes:['26er','40er','60er']},
+    {num:'05',name:'Pizza Prosciutto',desc:'mit Schinken',prices:[8.5,16,29],sizes:['26er','40er','60er']},
+    {num:'06',name:'Pizza Funghi',desc:'mit fr. Champignons',prices:[8.5,16,29],sizes:['26er','40er','60er']},
+    {num:'07',name:'Pizza Tonno',desc:'mit Thunfisch & Zwiebeln',prices:[9,17,32],sizes:['26er','40er','60er']},
+    {num:'08',name:'Pizza Hawaii',desc:'mit Schinken & Ananas',prices:[9,17,32],sizes:['26er','40er','60er']},
+    {num:'09',name:'Diavolo',desc:'mit Salami & scharfer Peperoni',prices:[9,17,32],sizes:['26er','40er','60er']},
+    {num:'10',name:'Pizza Italia',desc:'fr. Tomaten, Rucola & Parmesan',prices:[9.5,18,35],sizes:['26er','40er','60er']},
+    {num:'11',name:'Amore Mio',desc:'fr. Tomaten, Mozzarella, Basilikum',prices:[9.5,18,35],sizes:['26er','40er','60er']},
+    {num:'12',name:'Pizza Broccoli',desc:'mit Broccoli & S. Hollandaise',prices:[9.5,18,35],sizes:['26er','40er','60er']},
+    {num:'13',name:'Pizza Spinat',desc:'mit Spinat & Knoblauch',prices:[9.5,18,35],sizes:['26er','40er','60er']},
+    {num:'14',name:'Pizza Vegetaria',desc:'mit Paprika, Pilze, Artischocken & Oliven',prices:[9.5,18,35],sizes:['26er','40er','60er']},
+    {num:'15',name:'Pizza Sucuk',desc:'mit Sucuk & milde Peperoni',prices:[9.5,18,35],sizes:['26er','40er','60er']},
+    {num:'16',name:'Frutti di Mare',desc:'mit Meeresfrüchten',prices:[11,20,37],sizes:['26er','40er','60er']},
+    {num:'17',name:'Salmone',desc:'mit Lachs, Spinat & Knoblauch',prices:[11,20,37],sizes:['26er','40er','60er']},
+    {num:'18',name:'4 Jahreszeiten',desc:'mit Schinken, Salami, Champignons & Paprika',prices:[11,20,37],sizes:['26er','40er','60er']},
+    {num:'19',name:'Pizza Sucuk Spezial',desc:'mit Sucuk, Weißkäse, Peperoni & fr. Tomaten',prices:[11,20,37],sizes:['26er','40er','60er']},
+    {num:'20',name:'Pizza Drehspieß',desc:'mit Hähnchen-Drehspießfleisch, Zwiebeln & Peperoni',prices:[11,21,37.5],sizes:['26er','40er','60er']},
+    {num:'21',name:'Pizza Drehspieß Metaxa',desc:'Metaxasauce & Zwiebeln',prices:[11,21,37.5],sizes:['26er','40er','60er']},
+    {num:'22',name:'Pizza Drehspieß Bellissima',desc:'Champignons, Paprika, S. Hollandaise',prices:[11,21,37.5],sizes:['26er','40er','60er']},
+    {num:'23',name:'Pizza Drehspieß Insalata',desc:'bedeckt mit Salat & Dressing',prices:[11,21,37.5],sizes:['26er','40er','60er']},
+    {num:'24',name:'Pizza Gamberetti',desc:'mit Garnelen & Knoblauch',prices:[11,21,37.5],sizes:['26er','40er','60er']},
+    {num:'25',name:'Pizza Inferno',desc:'mit Schinken, scharfer Peperoni, fr. Champignons & Oliven',prices:[11,21,37.5],sizes:['26er','40er','60er']},
+    {num:'26',name:'LOKANTA SPEZIAL ⭐',desc:'mit Hähnchenbruststreifen, Brokkoli & S. Hollandaise',prices:[11,22,38],sizes:['26er','40er','60er']},
+  ],
+  pizzabrot:[
+    {num:'30',name:'Pizzabrötchen mit Kräuterbutter',desc:'8 Stück',price:5},
+    {num:'31',name:'Pizzabrötchen mit Käse',desc:'8 Stück',price:6.5},
+    {num:'32',name:'Pizzabrötchen mit Schinken',desc:'8 Stück',price:7},
+    {num:'33',name:'Pizzabrötchen mit Salami',desc:'8 Stück',price:7},
+    {num:'34',name:'Pizzabrötchen mit Thunfisch',desc:'8 Stück',price:7.5},
+    {num:'35',name:'Pizzabrötchen mit Sucuk',desc:'8 Stück',price:7.5},
+    {num:'36',name:'Pizzabrötchen mit Hähnchen-Drehspießfleisch',desc:'8 Stück',price:7.5},
+  ],
+  calzone:[
+    {num:'40',name:'Calzone Classico',desc:'mit Tomatensauce & Käse',price:9},
+    {num:'41',name:'Calzone Rustico',desc:'mit Salami, Schinken, fr. Champignons, Tomatensauce & Gouda',price:10},
+    {num:'42',name:'Calzone Tonno',desc:'mit Thunfisch & Zwiebeln',price:10.5},
+    {num:'43',name:'Calzone Drehspieß',desc:'mit Hähnchen-Drehspießfleisch & Zwiebeln',price:10.5},
+    {num:'44',name:'LOKANTA Calzone Scharf ⭐',desc:'mit DOPPELT Hähnchen-Drehspießfleisch & Zwiebeln',price:12.5},
+  ],
+  vorspeisen:[
+    {num:'50',name:'Zaziki',desc:'250 g Schalenportion',price:3.5},
+    {num:'51',name:'Sigarabörek',desc:'5 Blätterteigröllchen mit Käse & Zaziki',price:6.5},
+    {num:'52',name:'Dolmadaki',desc:'5 mit Reis gefüllte Weinblätter mit Zaziki',price:6},
+    {num:'53',name:'Gebratenes Gemüse',desc:'mit Zaziki',price:9},
+    {num:'54',name:'Kalte Platte',desc:'Gem. Salat mit Sigara Börek, Dolmadaki, Peperoni, Weißkäse & Zaziki',price:10.5},
+  ],
+  salate:[
+    {num:'60',name:'Krautsalat',desc:'Hausgemacht',prices:[5,7],sizes:['Klein','Groß']},
+    {num:'61',name:'Gemischter Salat',desc:'Eisbergsalat mit Tomaten, Gurken, Zwiebeln',prices:[6,7.5],sizes:['Klein','Groß']},
+    {num:'62',name:'Bauernsalat',desc:'mit Oliven, Peperoni & Weißkäse',prices:[6.5,8.5],sizes:['Klein','Groß']},
+    {num:'63',name:'Thunfisch-Salat',desc:'mit Thunfisch',prices:[7,9.5],sizes:['Klein','Groß']},
+    {num:'64',name:'Mozzarella-Salat',desc:'mit Mozzarella',prices:[6.5,9.5],sizes:['Klein','Groß']},
+    {num:'65',name:'Drehspieß-Salat',desc:'mit Hähnchen-Drehspießfleisch',prices:[7.5,10],sizes:['Klein','Groß']},
+    {num:'66',name:'LOKANTA Salat ⭐',desc:'mit Hähnchenbrust',prices:[7.5,10],sizes:['Klein','Groß']},
+  ],
+  auflaeufe:[
+    {num:'70',name:'Gemüse-Auflauf',desc:'mit Gemüse, Tomatensauce & Gouda überbacken',price:10},
+    {num:'71',name:'Brokkoli-Auflauf',desc:'mit Schinken, Sauce Hollandaise & Gouda überbacken',price:11},
+    {num:'72',name:'Dicke-Bohnen-Auflauf',desc:'mit Tomatensauce, Weißkäse & Gouda überbacken',price:10.5},
+  ],
+  schnitzel:[
+    {num:'80',name:'Schnitzel „Wiener Art"',desc:'mit Pommes & Salat oder Reis',price:10},
+    {num:'81',name:'Jägerschnitzel',desc:'mit Salat & Pommes',price:11},
+    {num:'82',name:'Paprikaschnitzel',desc:'mit Salat & Pommes oder Reis',price:11},
+    {num:'83',name:'Metaxa-Schnitzel',desc:'mit Salat & Pommes oder Reis',price:11},
+    {num:'84',name:'Zwiebel-Schnitzel',desc:'mit gebr. Zwiebeln, Salat & Pommes oder Reis',price:11.5},
+    {num:'85',name:'Hawaii-Schnitzel',desc:'mit Schinken, Ananas, Käse überbacken, Salat & Pommes oder Reis',price:12},
+    {num:'86',name:'Metaxa-Schnitzel überbacken',desc:'mit Metaxasauce, Gouda überbacken',price:12.5},
+  ],
+  bratwurst:[
+    {num:'90',name:'Bratwurst',desc:'',price:3.5},
+    {num:'91',name:'Currywurst',desc:'',price:4},
+    {num:'92',name:'Mantaplatte',desc:'mit Currywurst, Pommes & Salatmayo',price:7},
+    {num:'93',name:'Taxi-Platte',desc:'Mantaplatte mit Hähnchen-Drehspießfleisch',price:8.5},
+  ],
+  drehspiess:[
+    {num:'100',name:'Drehspieß-Tasche',desc:'mit Salat & Sauce nach Wahl',prices:[6.5,7],sizes:['Hähnchen','Kalb']},
+    {num:'101',name:'Drehspieß-Tasche m. Weißkäse',desc:'mit Salat, Sauce & Weißkäse',prices:[7,7.5],sizes:['Hähnchen','Kalb']},
+    {num:'102',name:'Drehspieß-Tasche Chili Cheese',desc:'mit Salat & Chili-Cheese-Sauce',prices:[7,7.5],sizes:['Hähnchen','Kalb']},
+    {num:'103',name:'LOKA-Tasche ⭐',desc:'mit gebr. Gemüse, Salat & Sauce',prices:[7.5,8],sizes:['Hähnchen','Kalb']},
+    {num:'104',name:'Drehspieß-Box',desc:'mit Pommes & Sauce nach Wahl',prices:[6.5,6.5],sizes:['Hähnchen','Kalb']},
+    {num:'105',name:'Drehspieß-Rolle',desc:'mit Salat & Sauce nach Wahl',prices:[7.5,8],sizes:['Hähnchen','Kalb']},
+    {num:'106',name:'Drehspieß-Schale',desc:'mit Tzatziki & Zwiebeln',prices:[8,8.5],sizes:['Hähnchen','Kalb']},
+    {num:'107',name:'Drehspieß-Teller',desc:'mit Salat & Sauce nach Wahl',prices:[10,11],sizes:['Hähnchen','Kalb']},
+    {num:'108',name:'Drehspieß-Teller m. Pommes',desc:'mit Pommes oder Reis & Sauce',prices:[10,11],sizes:['Hähnchen','Kalb']},
+    {num:'109',name:'Drehspieß-Teller Spezial',desc:'mit Salat, Pommes oder Reis & Sauce',prices:[11.5,12.5],sizes:['Hähnchen','Kalb']},
+    {num:'110',name:'Drehspieß überbacken',desc:'mit Salatbeilage',prices:[12,13],sizes:['Hähnchen','Kalb']},
+    {num:'111',name:'Iskender Kebap',desc:'mit Brotwürfeln in hausgem. Joghurtsauce & Salat',prices:[12,13],sizes:['Hähnchen','Kalb']},
+    {num:'112',name:'Köfte-Tasche',desc:'mit Salat & Sauce nach Wahl',price:8.5},
+    {num:'113',name:'Köfte-Teller',desc:'mit Salat, Pommes oder Reis & Sauce',price:12},
+  ],
+  lahmacun:[
+    {num:'120',name:'Lahmacun',desc:'mit Salat',price:6},
+    {num:'121',name:'Lahmacun m. Sauce',desc:'mit Salat & Sauce nach Wahl',price:6.5},
+    {num:'122',name:'Lahmacun Spezial',desc:'mit Hähnchen-Drehspießfleisch, Salat & Sauce',price:7.5},
+    {num:'123',name:'Lahmacun überbacken',desc:'mit Hähnchen-Drehspießfleisch & Metaxasauce',price:11},
+  ],
+  vegetarisch:[
+    {num:'130',name:'Veggie-Tasche',desc:'',price:6},
+    {num:'131',name:'Veggie-Rolle',desc:'',price:6.5},
+    {num:'132',name:'Falafel-Tasche',desc:'',price:6.5},
+    {num:'133',name:'Falafel-Dürüm',desc:'',price:7.5},
+    {num:'134',name:'Falafel-Box',desc:'mit Pommes oder Salat',price:6.5},
+    {num:'135',name:'Falafel-Teller',desc:'mit Salat, Pommes & Sauce',price:11},
+  ],
+  burger:[
+    {num:'140',name:'Hamburger Classic',desc:'ca. 125 g',price:7},
+    {num:'141',name:'Hamburger Classic mit Pommes',desc:'ca. 125 g',price:9},
+    {num:'142',name:'Cheeseburger',desc:'ca. 125 g',price:7.5},
+    {num:'143',name:'Cheeseburger mit Pommes',desc:'ca. 125 g',price:9.5},
+    {num:'144',name:'Chili-Cheese-Burger',desc:'ca. 125 g',price:8},
+    {num:'145',name:'Chili-Cheese-Burger mit Pommes',desc:'ca. 125 g',price:10},
+    {num:'146',name:'Chicken Burger',desc:'ca. 135 g',price:7.5},
+    {num:'147',name:'Chicken Burger mit Pommes',desc:'ca. 135 g',price:9.5},
+    {num:'148',name:'SMASH BURGER Hausgemacht',desc:'ca. 125 g',price:7.5},
+    {num:'149',name:'SMASH BURGER mit Pommes',desc:'ca. 125 g',price:9.5},
+  ],
+  pide:[
+    {num:'150',name:'Pide Classic',desc:'mit Gouda',price:8.5},
+    {num:'151',name:'Pide Cheesy',desc:'mit Gouda & Weißkäse',price:9},
+    {num:'152',name:'Pide Tonno',desc:'mit Thunfisch & Zwiebeln',price:9.5},
+    {num:'153',name:'Pide Sucuk',desc:'mit Sucuk',price:9.5},
+    {num:'154',name:'Pide Spinat',desc:'mit Spinat & Weißkäse',price:9.5},
+    {num:'155',name:'Pide Drehspieß',desc:'mit Hähnchen-Drehspießfleisch & Zwiebeln',price:9.5},
+    {num:'156',name:'Pide LOKANTA ⭐',desc:'mit Sucuk & Ei',price:10},
+  ],
+  snacks:[
+    {num:'160',name:'Pommes klein',desc:'',price:3},
+    {num:'161',name:'Pommes groß',desc:'',price:4},
+    {num:'162',name:'Pommes Spezial',desc:'mit Röstzwiebeln & Joppie-Sauce',price:4.5},
+    {num:'163',name:'Chicken Nuggets 6er',desc:'mit Sauce nach Wahl',price:5.5},
+    {num:'164',name:'Chicken Nuggets 9er',desc:'mit Sauce nach Wahl',price:7},
+    {num:'165',name:'Chicken Nuggets Teller',desc:'6 Stück mit Pommes',price:8},
+    {num:'166',name:'Chili-Cheese-Nuggets 6er',desc:'mit Sauce',price:6},
+    {num:'167',name:'Mozzarella Sticks 6er',desc:'mit Sauce',price:6},
+    {num:'168',name:'Reisportion',desc:'Hausgemacht',price:3.5},
+  ],
+  getraenke:[
+    {num:'G1',name:'Coca-Cola / Zero / Fanta / MezzMix / Uludağ',desc:'0,33 l',price:2.5},
+    {num:'G2',name:'Coca-Cola / Zero / Fanta / MezzMix / Uludağ',desc:'1 Liter',price:4},
+    {num:'G3',name:'Wasser (still)',desc:'0,5 l',price:2.5},
+    {num:'G4',name:'Ayran',desc:'0,20 l',price:2},
+  ]
+};
+
+function renderMenu(){
+  for(const[cat,items] of Object.entries(MENU)){
+    const g=document.getElementById(cat+'-grid');if(!g)continue;
+    items.forEach((item,idx)=>{
+      const d=document.createElement('div');d.className='item';
+      const hm=item.prices&&item.sizes;
+      const pH=hm?`<div class="price-multi">${item.prices.map((p,i)=>`<span class="price-val${i===item.prices.length-1?' big':''}">${p.toFixed(2).replace('.',',')} €</span>`).join('')}</div>`:`<span class="price">${item.price.toFixed(2).replace('.',',')} €</span>`;
+      const pk=hm?`<div class="size-picker" id="pk-${cat}-${idx}"><div class="size-picker-title">Größe wählen</div>${item.sizes.map((s,i)=>`<div class="size-option" onclick="addToCart('${cat}',${idx},'${s}',${item.prices[i]});closePK()"><span class="s-name">${s}</span><span class="s-price">${item.prices[i].toFixed(2).replace('.',',')} €</span></div>`).join('')}</div>`:'';
+      d.innerHTML=`<div class="item-left"><span class="item-num">${item.num}</span><span class="item-name">${item.name}</span>${item.desc?`<div class="item-desc">${item.desc}</div>`:''}</div><div>${pH}</div><button class="add-btn" onclick="${hm?`togPK('pk-${cat}-${idx}',event)`:`addToCart('${cat}',${idx},'',${item.price})`}" title="Hinzufügen">+</button>${pk}`;
+      g.appendChild(d);
+    });
+  }
+}
+function togPK(id,e){e.stopPropagation();const p=document.getElementById(id);const o=p.classList.contains('show');closePK();if(!o)p.classList.add('show');}
+function closePK(){document.querySelectorAll('.size-picker.show').forEach(p=>p.classList.remove('show'));}
+document.addEventListener('click',closePK);
+
+let cart=[],selPay='cash',ordData={};
+
+// ============ QZ TRAY SETUP ============
+const PRINTER_NAME = 'POS-80'; // ← غيّر هون لاسم طابعتك
+
+let qzConnected = false;
+
+async function connectQZ() {
+  try {
+    if (typeof qz === 'undefined') return;
+    if (qz.websocket.isActive()) { qzConnected=true; return; }
+    // تجاهل خطأ الشهادة للشبكة المحلية
+    qz.security.setCertificatePromise((resolve) => resolve(''));
+    qz.security.setSignatureAlgorithm('SHA512');
+    qz.security.setSignaturePromise((toSign) => new Promise((resolve) => resolve('')));
+    await qz.websocket.connect();
+    qzConnected = true;
+    document.getElementById('qzStatus').innerHTML = '🖨️ <span style="color:#2ecc71">Drucker verbunden (QZ Tray)</span>';
+  } catch(e) {
+    qzConnected = false;
+    document.getElementById('qzStatus').innerHTML = '⚠️ <span style="color:#e67e22">QZ Tray nicht aktiv — manueller Druck möglich</span>';
+  }
+}
+
+async function autoPrintThermal(d) {
+  // ارسل للسيرفر Python
+  try {
+    const res = await fetch("http://localhost:5000/print", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(d)
+    });
+    const result = await res.json();
+    if(result.status === "ok") { showToast("🖨️ Automatisch gedruckt!"); return; }
+  } catch(e) { /* server offline */ }
+  // fallback
+  if (!qzConnected) { printThermal(); return; }
+  if (!qzConnected) { printThermal(); return; }
+  try {
+    const cfg = qz.configs.create(PRINTER_NAME, { encoding: 'Cp1252' });
+    const ESC = '\x1B', GS = '\x1D';
+    const lines = [
+      ESC+'@',                    // Reset
+      ESC+'a\x01',               // Zentriert
+      ESC+'!\x30',               // Groß+Fett
+      'LOKANTA\n',
+      ESC+'!\x00',
+      'Das Genusswerk\n',
+      '================================\n',
+      ESC+'a\x00',               // Links
+      `Bestellnr.: ${d.orderId}\n`,
+      `Datum: ${d.time}\n`,
+      '--------------------------------\n',
+      `Kunde: ${d.name}\n`,
+      `Tel:   ${d.phone}\n`,
+      `Art:   ${d.type==='delivery'?'Lieferung':'Abholung'}\n`,
+    ];
+    if(d.type==='delivery') lines.push(`Adr:   ${d.street}, ${d.plz} ${d.city}\n`);
+    lines.push('--------------------------------\n','BESTELLUNG:\n');
+    d.items.forEach(c => {
+      const n = c.label.substring(0,20).padEnd(20);
+      const q = `x${c.qty}`.padStart(3);
+      const p = (c.price*c.qty).toFixed(2)+' EUR';
+      lines.push(`${n} ${q} ${p}\n`);
+    });
+    lines.push(
+      '--------------------------------\n',
+      ESC+'!\x10',               // Fett
+      `GESAMT: ${d.total.toFixed(2)} EUR\n`,
+      ESC+'!\x00',
+      `Zahlung: Bar\n`,
+    );
+    if(d.notes) lines.push(`Notiz: ${d.notes}\n`);
+    lines.push(
+      '================================\n',
+      ESC+'a\x01',
+      'Guten Appetit!\n',
+      '05253 934 955 1\n',
+      '\n\n\n',
+      GS+'V\x41\x03',           // Papierschnitt
+    );
+    await qz.print(cfg, lines.map(l => ({ type:'raw', format:'plain', data: l })));
+    showToast('🖨️ Automatisch gedruckt!');
+  } catch(e) {
+    showToast('⚠️ QZ Fehler – manueller Druck');
+    printThermal();
+  }
+}
+
+// Verbindung beim Laden
+window.addEventListener('load', () => { setTimeout(connectQZ, 1500); });
+
+function addToCart(cat,idx,size,price){
+  const item=MENU[cat][idx];const label=size?`${item.name} (${size})`:item.name;
+  const ex=cart.find(c=>c.label===label);
+  if(ex)ex.qty++;else cart.push({label,price,qty:1});
+  renderCart();showToast(`✅ ${item.name}`);
+}
+function renderCart(){
+  const body=document.getElementById('cartBody'),tot=document.getElementById('cartTotals'),notes=document.getElementById('cartNotesSection');
+  const count=cart.reduce((s,c)=>s+c.qty,0),total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('cartCount').textContent=count;
+  const b=document.getElementById('mobileBadge');
+  if(count>0){b.style.display='flex';b.textContent=count;}else b.style.display='none';
+  if(!cart.length){body.innerHTML='<div class="cart-empty"><div class="cart-empty-icon">🛒</div><div>Ihr Warenkorb ist leer</div></div>';tot.style.display='none';notes.style.display='none';document.getElementById('checkoutBtn').disabled=true;return;}
+  body.innerHTML=cart.map((c,i)=>`<div class="cart-item"><div style="flex:1"><div class="cart-item-name">${c.label}</div><div class="cart-item-price">${(c.price*c.qty).toFixed(2).replace('.',',')} €</div><div class="cart-item-controls"><button class="qty-btn" onclick="chQty(${i},-1)">−</button><span class="qty-num">${c.qty}</span><button class="qty-btn" onclick="chQty(${i},1)">+</button><button class="remove-btn" onclick="rmItem(${i})">✕</button></div></div></div>`).join('');
+  tot.style.display='block';notes.style.display='block';
+  document.getElementById('subtotalVal').textContent=total.toFixed(2).replace('.',',')+' €';
+  document.getElementById('totalVal').textContent=total.toFixed(2).replace('.',',')+' €';
+  const mn=document.getElementById('minOrderNote');
+  if(total>=15){mn.textContent='✅ Bestellung möglich';mn.className='min-order-note ok';document.getElementById('checkoutBtn').disabled=false;}
+  else{mn.textContent=`Mindestbestellwert: 15 € (noch ${(15-total).toFixed(2).replace('.',',')} €)`;mn.className='min-order-note';document.getElementById('checkoutBtn').disabled=true;}
+}
+function chQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);renderCart();}
+function rmItem(i){cart.splice(i,1);renderCart();}
+function resetCart(){cart=[];renderCart();}
+function openCheckout(){document.getElementById('checkoutModal').classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function handleOrderTypeChange(){const t=document.getElementById('orderType').value;document.getElementById('addressSection').style.display=t==='delivery'?'block':'none';}
+function selectPayment(m){selPay=m;const el=document.getElementById('pay-'+m);if(el)el.classList.add('selected');}
+
+function submitOrder(){
+  const name=document.getElementById('custName').value.trim(),phone=document.getElementById('custPhone').value.trim(),type=document.getElementById('orderType').value;
+  if(!name)return showToast('⚠️ Bitte Namen eingeben');
+  if(!phone)return showToast('⚠️ Bitte Telefonnummer eingeben');
+  if(!type)return showToast('⚠️ Bitte Bestellart wählen');
+  if(type==='delivery'&&!document.getElementById('custStreet').value.trim())return showToast('⚠️ Bitte Adresse eingeben');
+  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const oid='#LKT-'+Math.floor(1000+Math.random()*9000);
+  const notes=document.getElementById('orderNotes').value.trim();
+  const street=type==='delivery'?document.getElementById('custStreet').value.trim():'';
+  const plz=type==='delivery'?document.getElementById('custPlz').value.trim():'';
+  const city=type==='delivery'?(document.getElementById('custCity').value.trim()||'Bad Driburg'):'Bad Driburg';
+  const now=new Date().toLocaleString('de-DE');
+  ordData={name,phone,type,street,plz,city,notes,payment:'cash',items:[...cart],total,orderId:oid,time:now};
+  let msg=`🍽️ *Neue Bestellung – LOKANTA*\n*${oid}*\n\n👤 *Name:* ${name}\n📞 *Tel:* ${phone}\n🚗 *Art:* ${type==='delivery'?`Lieferung → ${street}, ${plz} ${city}`:'Abholung'}\n\n📋 *Bestellung:*\n`;
+  cart.forEach(c=>{msg+=`• ${c.label} ×${c.qty} = ${(c.price*c.qty).toFixed(2)} €\n`;});
+  msg+=`\n💰 *Gesamt: ${total.toFixed(2).replace('.',',')} €*\n💳 *Zahlung:* Bar bei Lieferung/Abholung`;
+  if(notes)msg+=`\n📝 *Notiz:* ${notes}`;
+  document.getElementById('whatsappLink').href=`https://wa.me/4917684722396?text=${encodeURIComponent(msg)}`;
+  document.getElementById('orderIdDisplay').textContent=oid;
+  const iEl=document.getElementById('paymentInstructions');
+  iEl.innerHTML=`<div style="background:rgba(45,122,79,.15);border:1px solid rgba(45,122,79,.3);border-radius:10px;padding:14px;text-align:center;margin-top:12px;color:#2ecc71;font-weight:700">✅ Barzahlung bei Lieferung / Abholung<br><span style="font-size:12px;color:var(--cream-dark);font-weight:400">Bitte ${total.toFixed(2).replace('.',',')} € bereithalten</span></div>`;
+  closeModal('checkoutModal');
+  document.getElementById('successModal').classList.add('show');
+  // AUTO PRINT via QZ Tray
+  setTimeout(() => autoPrintThermal(ordData), 600);
+}
+
+function printThermal(){
+  const d=ordData;
+  let txt='================================\n        LOKANTA\n     Das Genusswerk\n================================\n';
+  txt+=`Bestellnr.: ${d.orderId}\nDatum: ${d.time}\n--------------------------------\nKunde: ${d.name}\nTel:   ${d.phone}\nArt:   ${d.type==='delivery'?'Lieferung':'Abholung'}\n`;
+  if(d.type==='delivery')txt+=`Adr:   ${d.street}, ${d.plz} ${d.city}\n`;
+  txt+='--------------------------------\nBESTELLUNG:\n';
+  d.items.forEach(c=>{const n=c.label.substring(0,20).padEnd(20),q=`x${c.qty}`.padStart(3),p=(c.price*c.qty).toFixed(2)+' EUR';txt+=`${n} ${q} ${p}\n`;});
+  txt+='--------------------------------\n';
+  txt+=`GESAMT:        ${d.total.toFixed(2)} EUR\nZahlung: ${d.payment==='cash'?'Bar':'Vorauszahlung'}\n`;
+  if(d.notes)txt+=`Notiz: ${d.notes}\n`;
+  txt+='================================\n    Guten Appetit!\n  05253 934 955 1\n================================\n';
+  const pw=window.open('','_blank','width=380,height=620');
+  pw.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Bon ${d.orderId}</title><style>@page{size:80mm auto;margin:2mm}body{font-family:'Courier New',monospace;font-size:12px;color:#000;background:#fff;margin:0;padding:4mm;white-space:pre}</style></head><body>${txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</body></html>`);
+  pw.document.close();pw.focus();setTimeout(()=>{pw.print();pw.close();},400);
+  showToast('🖨️ Thermobondruck gestartet!');
+}
+
+function printPDF(){
+  const d=ordData;
+  const pm=d.payment==='cash'?'Barzahlung':d.payment==='paypal'?'PayPal':'Überweisung';
+  const rows=d.items.map(c=>`<tr><td>${c.label}</td><td style="text-align:center">${c.qty}</td><td style="text-align:right">${c.price.toFixed(2).replace('.',',')} €</td><td style="text-align:right;font-weight:700">${(c.price*c.qty).toFixed(2).replace('.',',')} €</td></tr>`).join('');
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rechnung ${d.orderId}</title><style>@page{size:A4;margin:20mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;font-size:13px;color:#1a0e05}.hdr{text-align:center;border-bottom:3px solid #C8922A;padding-bottom:16px;margin-bottom:20px}.logo{font-size:42px;font-weight:900;letter-spacing:8px;color:#C8922A;font-family:Georgia,serif}.sub{font-size:12px;color:#8B5E3C;letter-spacing:3px;margin-top:4px}.meta{display:flex;justify-content:space-between;margin-bottom:20px;background:#FDF6EC;padding:14px;border-radius:6px;border:1px solid #EAD9BC}.ml{font-size:10px;color:#8B5E3C;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}.mv{font-size:13px;font-weight:700;color:#2C1A0E}.oid{font-size:22px;color:#C8922A;font-weight:900;text-align:center;margin-bottom:14px}table{width:100%;border-collapse:collapse;margin-bottom:16px}th{background:#2C1A0E;color:#F5ECD7;padding:10px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:1px}td{padding:9px 10px;border-bottom:1px solid #EAD9BC;font-size:13px}tr:nth-child(even) td{background:#FDF6EC}.tr td{font-weight:700;font-size:15px;color:#C8922A;border-top:2px solid #C8922A;border-bottom:none;background:#FDF6EC}.badge{display:inline-block;background:#2C1A0E;color:#E8B84B;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700}.foot{text-align:center;color:#8B5E3C;font-size:11px;margin-top:24px;padding-top:14px;border-top:1px solid #EAD9BC}.nb{background:#FDF6EC;border:1px solid #EAD9BC;border-radius:6px;padding:10px;margin-bottom:16px;font-size:13px}</style></head><body><div class="hdr"><div class="logo">LOKANTA</div><div class="sub">Das Genusswerk · Bad Driburg</div><div class="sub" style="font-size:11px;margin-top:3px">Tel: 05253 934 955 1</div></div><div class="oid">${d.orderId}</div><div class="meta"><div><div class="ml">Kunde</div><div class="mv">${d.name}</div><div style="font-size:12px;color:#5C3317">${d.phone}</div></div><div><div class="ml">Art</div><div class="mv">${d.type==='delivery'?'Lieferung':'Abholung'}</div>${d.type==='delivery'?`<div style="font-size:12px;color:#5C3317">${d.street}, ${d.plz} ${d.city}</div>`:''}</div><div><div class="ml">Datum</div><div class="mv">${d.time}</div></div><div><div class="ml">Zahlung</div><div><span class="badge">${pm}</span></div></div></div>${d.notes?`<div class="nb"><strong>📝 Anmerkungen:</strong> ${d.notes}</div>`:''}<table><thead><tr><th>Artikel</th><th style="text-align:center">Anz.</th><th style="text-align:right">Einzelpreis</th><th style="text-align:right">Gesamt</th></tr></thead><tbody>${rows}<tr class="tr"><td colspan="3">GESAMTBETRAG</td><td style="text-align:right">${d.total.toFixed(2).replace('.',',')} €</td></tr></tbody></table><div class="foot">Vielen Dank für Ihre Bestellung! · @LOKANTA_GENUSSWERK · Guten Appetit! 🍽️<br>Allergene und Zusatzstoffe auf Anfrage.</div></body></html>`;
+  const pw=window.open('','_blank','width=800,height=900');
+  pw.document.write(html);pw.document.close();pw.focus();
+  setTimeout(()=>pw.print(),500);
+  showToast('📄 PDF-Druck gestartet!');
+}
+
+function cp(t){navigator.clipboard.writeText(t).then(()=>showToast('✅ Kopiert!'));}
+function scrollSec(id,ev){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));if(ev&&ev.target)ev.target.classList.add('active');}
+function toggleMobileCart(){document.getElementById('cartSidebar').classList.toggle('mobile-open');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){const id=e.target.id;document.querySelectorAll('.nav-btn').forEach(b=>{b.classList.toggle('active',!!b.getAttribute('onclick')?.includes(`'${id}'`));});}});},{threshold:.2});
+renderMenu();
+document.querySelectorAll('.section').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
